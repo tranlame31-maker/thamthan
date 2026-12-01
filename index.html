@@ -34,7 +34,16 @@
         
         /* QR Result Card */
         #result-card { display: none; text-align: center; padding: 25px 20px; }
-        .qr-frame { background: white; padding: 15px; border: 3px dashed var(--primary); border-radius: 12px; display: inline-block; margin: 15px 0; }
+        .qr-frame { background: white; padding: 15px; border: 3px dashed var(--primary); border-radius: 12px; display: inline-block; margin: 10px 0 15px 0; }
+        
+        /* Backup Code Box */
+        .backup-box { background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 10px; padding: 12px; margin-bottom: 16px; text-align: left; }
+        .backup-label { font-size: 12px; font-weight: 800; color: #b45309; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+        .backup-input-row { display: flex; gap: 8px; }
+        .backup-input-row input { flex: 1; padding: 8px 10px; border: 1px solid #fcd34d; border-radius: 6px; font-size: 12.5px; font-family: monospace; background: #ffffff; color: #1e293b; outline: none; }
+        .btn-copy { background: #d97706; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .btn-copy:active { transform: scale(0.97); }
+
         .info-box { background: #f1f5f9; padding: 12px; border-radius: 8px; text-align: left; font-size: 13px; margin-bottom: 15px; }
         .info-box p { margin: 4px 0; }
         .dev-tag { text-align: center; font-size: 11.5px; color: #64748b; margin-top: 20px; padding-bottom: 10px; font-weight: 600; }
@@ -181,13 +190,24 @@
             <button type="submit" class="btn-submit">🚀 Tạo Mã QR Vào Cổng</button>
         </form>
 
-        <!-- MÀN HÌNH HIỂN THỊ MÃ QR SAU KHI ĐĂNG KÝ -->
+        <!-- MÀN HÌNH HIỂN THỊ MÃ QR VÀ MÃ DỰ PHÒNG -->
         <div id="result-card">
             <h2 style="color: var(--primary); margin-top: 0;">ĐĂNG KÝ THÀNH CÔNG!</h2>
-            <p style="font-size: 13.5px; color: #475569;">Đồng chí/Thân nhân vui lòng đưa màn hình mã QR này cho Gác cổng kiểm tra:</p>
+            <p style="font-size: 13.5px; color: #475569; margin-bottom: 6px;">Thân nhân vui lòng đưa màn hình mã QR này cho Gác cổng quét:</p>
             
             <div class="qr-frame">
                 <div id="qrcode"></div>
+            </div>
+
+            <!-- KHUNG MÃ DÀI DỰ PHÒNG KHI MÁY QUÉT HỎNG -->
+            <div class="backup-box">
+                <div class="backup-label">
+                    <span>📋 MÃ DỰ PHÒNG (Dùng khi máy quét QR không đọc được):</span>
+                </div>
+                <div class="backup-input-row">
+                    <input type="text" id="backup-ttvn-code" readonly onclick="this.select()">
+                    <button type="button" class="btn-copy" id="btn-copy-code" onclick="copyBackupCode()">Sao chép</button>
+                </div>
             </div>
 
             <div class="info-box" id="info-summary"></div>
@@ -200,7 +220,6 @@
 <div class="dev-tag">Phần mềm Trực ban Quân sự | Người phát triển: <span>Trần Hoàng Lâm</span></div>
 
 <script>
-    // Đồng bộ 100% dữ liệu địa phương với phần mềm trực ban V6.9
     const VIETNAM_GEO_DATA = {
         "An Giang": ["An Biên", "An Châu", "An Cư", "An Minh", "An Phú", "Ba Chúc", "Bình An", "Bình Đức", "Bình Giang", "Bình Hòa", "Bình Mỹ", "Bình Sơn", "Bình Thạnh Đông", "Cần Đăng", "Châu Đốc", "Châu Phong", "Châu Phú", "Châu Thành", "Chi Lăng", "Chợ Mới", "Chợ Vàm", "Cô Tô", "Cù Lao Giêng", "Định Hòa", "Định Mỹ", "Đông Hòa", "Đông Hưng", "Đông Thái", "Giang Thành", "Giồng Riềng", "Gò Quao", "Hà Tiên", "Hòa Điền", "Hòa Hưng", "Hòa Lạc", "Hòa Thuận", "Hòn Đất", "Hòn Nghệ", "Hội An", "Khánh Bình", "Kiên Hải", "Kiên Lương", "Long Điền", "Long Kiến", "Long Phú", "Long Thạnh", "Long Xuyên", "Mỹ Đức", "Mỹ Hòa Hưng", "Mỹ Thới", "Mỹ Thuận", "Ngọc Chúc", "Nhơn Hội", "Nhơn Mỹ", "Núi Cấm", "Óc Eo", "Ô Lâm", "Phú An", "Phú Hòa", "Phú Hữu", "Phú Lâm", "Phú Quốc", "Phú Tân", "Rạch Giá", "Sơn Hải", "Sơn Kiên", "Tân An", "Tân Châu", "Tân Hiệp", "Tân Hội", "Tân Thạnh", "Tây Phú", "Tây Yên", "Thạnh Đông", "Thạnh Hưng", "Thạnh Lộc", "Thạnh Mỹ Tây", "Thoại Sơn", "Thổ Châu", "Thới Sơn", "Tiên Hải", "Tịnh Biên", "Tô Châu", "Tri Tôn", "U Minh Thượng", "Vân Khánh", "Vĩnh An", "Vĩnh Bình", "Vĩnh Điều", "Vĩnh Gia", "Vĩnh Hanh", "Vĩnh Hậu", "Vĩnh Hòa", "Vĩnh Hòa Hưng", "Vĩnh Phong", "Vĩnh Tế", "Vĩnh Thạnh Trung", "Vĩnh Thông", "Vĩnh Thuận", "Vĩnh Trạch", "Vĩnh Tuy", "Vĩnh Xương"],
         "Bắc Ninh": ["An Lạc", "An Tảo", "Bắc Giang", "Bắc Ninh", "Bắc Lũng", "Bảo Đài", "Bằng An", "Biển Động", "Biên Sơn", "Bố Hạ", "Bồng Lai", "Cảnh Hưng", "Cảnh Thụy", "Cao Đức", "Cẩm Lý", "Châu Khê", "Chi Lăng", "Chí Thảo", "Chũ", "Dũng Tiến", "Dương Hưu", "Đa Mai", "Đại Đồng", "Đại Lai", "Đại Sơn", "Đại Xuân", "Đào Viên", "Đào Xá", "Đèo Gia", "Đình Bảng", "Đình Tổ", "Đông Cứu", "Đông Kỵ", "Đông Kỳ", "Đông Lỗ", "Đông Nguyên", "Đông Phú", "Đông Tiến", "Đông Việt", "Đức Long", "Gia Bình", "Gia Cốc", "Hạp Lĩnh", "Hiên Vân", "Hiệp Hòa", "Hoàng Vân", "Hòa Tiến", "Hoàn Sơn", "Hợp Thịnh", "Hồng Hưng", "Hồng Thái", "Hồng Tiến", "Hưng Đạo", "Hương Mạc", "Kép", "Khắc Niệm", "Khúc Xuyên", "Kiên Lao", "Kim Chân", "Kinh Bắc", "Lạng Giang", "Lâm Thao", "Lãng Ngâm", "Liên Bão", "Lục Nam", "Lục Ngạn", "Lục Sơn", "Lương Tài", "Mão Điền", "Minh Đạo", "Mỹ Hương", "Mỹ Thái", "Nam Dương", "Nam Sơn", "Nếnh", "Nghĩa Phương", "Ngọc Thiện", "Ngọc Xá", "Nhã Nam", "Nhân Hòa", "Nhân Thắng", "Ninh Xá", "Pháp Ti Vi", "Phật Tích", "Phù Chẩn", "Phù Khê", "Phù Lãng", "Phù Lộc", "Phong Khê", "Phúc Hòa", "Phương Liễu", "Phượng Mao", "Phượng Sơn", "Quảng Phú", "Quang Trung", "Quế Võ", "Sa Lý", "Song Hồ", "Song Liễu", "Suối Hoa", "Sơn Động", "Sơn Hải", "Tam Đa", "Tam Giang", "Tam Sơn", "Tam Tiến", "Tân An", "Tân Chi", "Tân Dĩnh", "Tân Hồng", "Tân Lãng", "Tân Sơn", "Tân Tiến", "Tân Yên", "Tây Yên Tử", "Thái Bảo", "Thanh Khương", "Thị Cầu", "Thuận Thành", "Thụy Hương", "Tiền An", "Tiên Du", "Tiên Lục", "Tiền Phong", "Trạm Lộ", "Trang Hạ", "Trí Quả", "Trung Chính", "Trung Kênh", "Trường Sơn", "Tuấn Đạo", "Tự Lạn", "Từ Sơn", "Tương Giang", "Vân Dương", "Vân Hà", "Vân Sơn", "Vân Tảo", "Vạn An", "Vệ An", "Việt Yên", "Võ Cường", "Vũ Khê", "Vũ Ninh", "Xuân Cẩm", "Xuân Lâm", "Xuân Lương", "Yên Dũng", "Yên Định", "Yên Phong", "Yên Thế", "Yên Trung"],
@@ -299,20 +318,23 @@
             tn_note: document.getElementById('tn_note').value.trim()
         };
 
-        // Lưu vào localStorage danh sách khách đăng ký (nếu dùng chung tên miền / máy chủ)
+        // Lưu vào localStorage danh sách khách đăng ký
         let shared = JSON.parse(localStorage.getItem('E31_SHARED_REG_RECORDS') || '[]');
         shared.unshift(record);
         localStorage.setItem('E31_SHARED_REG_RECORDS', JSON.stringify(shared));
 
-        // Tạo chuỗi mã hóa an toàn TTVN để quét trực tiếp vào phần mềm trực ban
+        // Tạo chuỗi mã hóa an toàn TTVN để quét trực tiếp hoặc dán dự phòng
         const jsonStr = JSON.stringify(record);
         const base64Str = btoa(unescape(encodeURIComponent(jsonStr)));
         const finalCode = "TTVN:" + base64Str;
 
-        // Ẩn form, hiện mã QR kết quả
+        // Ẩn form, hiện mã QR và khung mã dự phòng
         document.getElementById('reg-form').style.display = 'none';
         const resCard = document.getElementById('result-card');
         resCard.style.display = 'block';
+
+        // Điền mã dự phòng vào ô input
+        document.getElementById('backup-ttvn-code').value = finalCode;
 
         document.getElementById('qrcode').innerHTML = '';
         new QRCode(document.getElementById('qrcode'), {
@@ -332,6 +354,21 @@
             <p><strong>Phương tiện:</strong> ${record.tn_vehicle} ${record.tn_plate ? '('+record.tn_plate+')' : ''}</p>
         `;
         window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyBackupCode() {
+        const input = document.getElementById('backup-ttvn-code');
+        input.select();
+        input.setSelectionRange(0, 99999);
+        navigator.clipboard.writeText(input.value).then(() => {
+            const btn = document.getElementById('btn-copy-code');
+            btn.textContent = "✅ Đã chép!";
+            btn.style.background = "#16a34a";
+            setTimeout(() => {
+                btn.textContent = "Sao chép";
+                btn.style.background = "#d97706";
+            }, 2500);
+        });
     }
 
     initProvinceSelects();
