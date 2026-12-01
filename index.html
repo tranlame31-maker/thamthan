@@ -217,7 +217,7 @@
     </div>
 </div>
 
-<div class="dev-tag">Phần mềm Trực ban Quân sự | Người phát triển: <span>Trần Hoàng Lâm</span></div>
+<div class="dev-tag">Mọi thắc mắc liên hệ: <span>Trần Hoàng Lâm</span> | SĐT: <span>0966772321</span></div>
 
 <script>
     const VIETNAM_GEO_DATA = {
@@ -318,22 +318,18 @@
             tn_note: document.getElementById('tn_note').value.trim()
         };
 
-        // Lưu vào localStorage danh sách khách đăng ký
         let shared = JSON.parse(localStorage.getItem('E31_SHARED_REG_RECORDS') || '[]');
         shared.unshift(record);
         localStorage.setItem('E31_SHARED_REG_RECORDS', JSON.stringify(shared));
 
-        // Tạo chuỗi mã hóa an toàn TTVN để quét trực tiếp hoặc dán dự phòng
         const jsonStr = JSON.stringify(record);
         const base64Str = btoa(unescape(encodeURIComponent(jsonStr)));
         const finalCode = "TTVN:" + base64Str;
 
-        // Ẩn form, hiện mã QR và khung mã dự phòng
         document.getElementById('reg-form').style.display = 'none';
         const resCard = document.getElementById('result-card');
         resCard.style.display = 'block';
 
-        // Điền mã dự phòng vào ô input
         document.getElementById('backup-ttvn-code').value = finalCode;
 
         document.getElementById('qrcode').innerHTML = '';
